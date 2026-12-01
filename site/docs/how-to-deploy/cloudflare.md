@@ -53,7 +53,7 @@ Wrangler bundles `worker/index.ts` from source, so you do not need `pnpm build` 
 pnpm install
 pnpm website:build
 pnpm prepare:worker-assets
-npx wrangler@4.161.0 deploy
+pnpm exec wrangler deploy
 ```
 
 `pnpm prepare:worker-assets` copies `public/` into `site/dist` so favicon and logo files ship with the docs site. Wrangler reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment when you are not logged in locally.
@@ -62,6 +62,6 @@ After deploy, open the workers.dev hostname or your custom domain and request `/
 
 ## Deploy from GitHub Actions
 
-[`.github/workflows/deploy-site.yaml`](https://github.com/jaredwray/mockhttp/blob/main/.github/workflows/deploy-site.yaml) deploys this Worker on the `released` event (a published release, not a prerelease) and when the workflow is started by hand. The `production` environment provides `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The deploy job installs production dependencies, downloads the built site, copies `public/` into `site/dist`, installs Wrangler `4.161.0`, and runs `wrangler deploy`.
+[`.github/workflows/deploy-site.yaml`](https://github.com/jaredwray/mockhttp/blob/main/.github/workflows/deploy-site.yaml) deploys this Worker on the `released` event (a published release, not a prerelease) and when the workflow is started by hand. The `production` environment provides `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The deploy job installs the lockfile, downloads the built site, copies `public/` into `site/dist`, and runs `pnpm exec wrangler deploy`.
 
 That workflow does not deploy the [Wasmer](/docs/how-to-deploy/wasmer/) app. Docker image publishing is a separate workflow, documented in [Docker](/docs/how-to-deploy/docker/).

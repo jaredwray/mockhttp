@@ -4,16 +4,21 @@ import { start } from "../src/index.js";
 
 describe("start", () => {
 	afterEach(() => {
+		delete process.env.PORT;
+		delete process.env.HOST;
 		delete process.env.AUTO_DETECT_PORT;
+		delete process.env.HELMET;
 	});
 
 	it("should start the server and log info", async () => {
 		process.env.PORT = "8080";
 		process.env.HOST = "localhost";
+		process.env.HELMET = "false";
 		const mockHttp = await start();
 		expect(mockHttp.port).toBe(8080);
 		expect(mockHttp.host).toBe("localhost");
 		expect(mockHttp.autoDetectPort).toBe(true);
+		expect(mockHttp.helmet).toBe(false);
 		await mockHttp.close();
 	});
 
@@ -25,5 +30,10 @@ describe("start", () => {
 		expect(mockHttp.autoDetectPort).toBe(false);
 		expect(mockHttp.port).toBe(8081);
 		await mockHttp.close();
+	});
+
+	it("rejects a port that is not an integer", async () => {
+		process.env.PORT = "nope";
+		await expect(start()).rejects.toThrow("PORT must be an integer.");
 	});
 });

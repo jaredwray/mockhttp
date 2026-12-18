@@ -13,6 +13,8 @@ order: 7
 new MockHttp(options?)
 ```
 
+`start()` reads environment variables. The constructor does not. The list is on the [Configuration](/docs/configuration/) page.
+
 **Parameters:**
 - `options?` (MockHttpOptions):
   - `port?`: number - The port to listen on (default: 3000)

@@ -1,33 +1,11 @@
 import process from "node:process";
+import { applyEnvironmentOptions } from "./environment-options.js";
 import { MockHttp } from "./mock-http.js";
 
 // Start the Fastify server
 export const start = async () => {
 	const mockHttp = new MockHttp();
-
-	/* v8 ignore next -- @preserve */
-	if (process.env.PORT) {
-		mockHttp.port = Number.parseInt(process.env.PORT, 10);
-	}
-
-	/* v8 ignore next -- @preserve */
-	if (process.env.HOST) {
-		mockHttp.host = process.env.HOST;
-	}
-
-	/* v8 ignore next -- @preserve */
-	if (process.env.LOGGING === "false") {
-		mockHttp.logging = false;
-	}
-
-	/* v8 ignore next -- @preserve */
-	if (process.env.HTTP2 === "true") {
-		mockHttp.http2 = true;
-	}
-
-	if (process.env.AUTO_DETECT_PORT === "false") {
-		mockHttp.autoDetectPort = false;
-	}
+	applyEnvironmentOptions(mockHttp);
 
 	await mockHttp.start();
 

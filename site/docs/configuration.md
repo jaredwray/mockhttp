@@ -3,6 +3,93 @@ title: Configuration
 order: 6
 ---
 
+# Environment variables
+
+`start()` reads these variables. `new MockHttp()` does not read them. Docker, Wasmer, and `node dist/index.mjs` call `start()`.
+
+Set `true` or `false` for a boolean variable. A blank variable has no effect. Any other text stops the start.
+
+Hooks, `keyGenerator`, and `errorResponseBuilder` stay in code.
+
+## Listen
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `PORT` | `3000` | Port from 0 to 65535. |
+| `HOST` | `0.0.0.0` | Address that the server binds. |
+| `AUTO_DETECT_PORT` | `true` | When `true`, the server selects the next free port. |
+
+## Server flags
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `LOGGING` | `true` | When `false`, the server writes no log. |
+| `HELMET` | `true` | When `false`, the server does not add Helmet headers. |
+| `STATIC_FILES` | `true` | When `false`, the server does not serve files from `public/`. |
+| `API_DOCS` | `true` | When `false`, the server does not serve the docs site. |
+| `SITE_DIST_PATH` | package `site/dist` | Path of the built docs site. |
+| `PLUGIN_TIMEOUT` | Fastify default | Boot time limit in milliseconds. Set `0` to remove the limit. |
+
+## Protocol
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `HTTP2` | `false` | When `true`, the server turns HTTP/2 on. |
+| `HTTP1` | `true` | When `false`, HTTP/2 with HTTPS rejects HTTP/1.1. |
+| `HTTPS` | off | When `true`, the server generates a certificate. When `false`, HTTPS stays off. |
+| `HTTPS_CERT` | none | Certificate text or a file path. Set it with `HTTPS_KEY`. |
+| `HTTPS_KEY` | none | Private key text or a file path. Set it with `HTTPS_CERT`. |
+| `HTTPS_AUTO_GENERATE` | on with HTTPS | When `false`, set `HTTPS_CERT` and `HTTPS_KEY`. |
+| `HTTPS_COMMON_NAME` | `localhost` | Name on a generated certificate. |
+| `HTTPS_VALIDITY_DAYS` | `365` | Valid days for a generated certificate. Use 1 or more. |
+| `HTTPS_KEY_SIZE` | `2048` | RSA key size. Use 2048 or more. |
+| `HTTPS_ALT_NAMES` | localhost names | Names for the certificate. Use `dns:` or `ip:` and a comma between names. |
+
+A certificate variable such as `HTTPS_COMMON_NAME` turns HTTPS on.
+
+Use certificate files or the name variables. Use only one of those two groups.
+
+## Rate limit
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `RATE_LIMIT` | on | Set `false` to turn the rate limit off. |
+| `RATE_LIMIT_MAX` | `1000` | Maximum requests in the window. Use 1 or more. |
+| `RATE_LIMIT_TIME_WINDOW` | `1 minute` | Milliseconds, or text such as `1 minute`. |
+| `RATE_LIMIT_ALLOW_LIST` | `127.0.0.1,::1` | IP list that skips the limit. The list replaces the default list. |
+| `RATE_LIMIT_CACHE` | plugin default | Size of the client cache. Use 0 or more. |
+| `RATE_LIMIT_BAN` | `-1` | Violations before a ban. `-1` turns the ban off. |
+| `RATE_LIMIT_SKIP_ON_ERROR` | `false` | When `true`, a store error skips the limit. |
+| `RATE_LIMIT_CONTINUE_EXCEEDING` | `false` | When `true`, a request renews the window. |
+| `RATE_LIMIT_ENABLE_DRAFT_SPEC` | `false` | When `true`, the server sends draft rate-limit headers. |
+
+When `RATE_LIMIT` is `false`, remove the other `RATE_LIMIT_` variables.
+
+Set one field and the other default fields stay.
+
+```bash
+RATE_LIMIT=false LOGGING=false node dist/index.mjs
+```
+
+## Route groups
+
+Each variable turns one route group on or off. The default is `true`.
+
+| Variable | Route group |
+| --- | --- |
+| `HTTP_BIN_HTTP_METHODS` | HTTP method routes |
+| `HTTP_BIN_REDIRECTS` | Redirect routes |
+| `HTTP_BIN_REQUEST_INSPECTION` | Request inspection routes |
+| `HTTP_BIN_RESPONSE_INSPECTION` | Response inspection routes |
+| `HTTP_BIN_STATUS_CODES` | Status code routes |
+| `HTTP_BIN_RESPONSE_FORMATS` | Response format routes |
+| `HTTP_BIN_COOKIES` | Cookie routes |
+| `HTTP_BIN_ANYTHING` | Anything routes |
+| `HTTP_BIN_AUTH` | Authentication routes |
+| `HTTP_BIN_IMAGES` | Image routes |
+| `HTTP_BIN_DYNAMIC_DATA` | Dynamic data routes |
+| `HTTP_BIN_BINS` | Request bin routes |
+
 # Rate Limiting
 
 MockHttp supports rate limiting using [@fastify/rate-limit](https://github.com/fastify/fastify-rate-limit). Rate limiting is **enabled by default** at **1000 requests per minute** with **localhost (127.0.0.1 and ::1) excluded** from rate limiting.
@@ -132,6 +219,8 @@ await mock.start();
 // No rate limiting is applied to any requests
 ```
 
+Set `RATE_LIMIT` to `false` for `start()`. The Environment variables section lists each variable.
+
 **Note:** To change rate limiting settings after the server has started, you must restart the server:
 
 ```javascript
@@ -175,11 +264,13 @@ await mock.start();
 // Server runs silently without any log output
 ```
 
-You can also disable logging via the `LOGGING` environment variable:
+Set `LOGGING` to `false` to turn logs off when you call `start()`.
 
 ```bash
-LOGGING=false node your-app.js
+LOGGING=false node dist/index.mjs
 ```
+
+The Environment variables section lists every variable.
 
 # Flexible URL Matching
 

@@ -109,6 +109,15 @@ describe("Docula site docs", () => {
 		const spec = response.json();
 		expect(spec.openapi).toMatch(/^3\./);
 		expect(spec.info.title).toBe("Mock HTTP API");
+		expect(spec.info.description).toBe(
+			[
+				"MockHTTP is an HTTP mock server and an httpbin replacement.",
+				"",
+				"* [GitHub Repository](https://github.com/jaredwray/mockhttp)",
+				"* [Docker Image](https://hub.docker.com/r/jaredwray/mockhttp)",
+				"* [NPM Package](https://www.npmjs.com/package/@jaredwray/mockhttp)",
+			].join("\n"),
+		);
 		expect(spec.paths["/get"]).toBeDefined();
 		expect(spec.servers).toEqual([
 			expect.objectContaining({ url: "", description: "This instance" }),

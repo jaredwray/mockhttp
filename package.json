@@ -61,17 +61,17 @@
 	},
 	"homepage": "https://github.com/jaredwray/mockhttp#readme",
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.7",
+		"@biomejs/biome": "^2.6.10",
 		"@swc/core": "^1.16.22",
 		"@types/html-escaper": "^3.0.4",
-		"@vitest/coverage-v8": "^5.1.0",
+		"@vitest/coverage-v8": "^5.1.2",
 		"docula": "^3.0.2",
 		"rimraf": "^6.1.4",
 		"tsdown": "^0.23.7",
 		"tsx": "^4.23.15",
 		"typescript": "7.0.2",
 		"vite": "^8.3.8",
-		"vitest": "^5.1.0",
+		"vitest": "^5.1.2",
 		"wrangler": "4.161.0"
 	},
 	"dependencies": {

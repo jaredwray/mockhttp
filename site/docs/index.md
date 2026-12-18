@@ -27,7 +27,7 @@ A simple HTTP server for mocking responses in tests. Inspired by [httpbin](https
 - Free hosted service at [mockhttp.org](https://mockhttp.org), running on Cloudflare
 - Documentation site and interactive [OpenAPI reference](/api/)
 - Auto-detect the next port that is not in use
-- [HTTPS and HTTP/2](/docs/https/), plus [rate limiting, logging, and URL matching](/docs/configuration/)
+- [HTTPS and HTTP/2](/docs/https/), plus [rate limits, logs, environment variables, and URL matching](/docs/configuration/)
 
 ## Deploy via Docker
 ```bash

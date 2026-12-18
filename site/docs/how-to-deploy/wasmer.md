@@ -27,7 +27,7 @@ env:
 
 `package: .` deploys the repository directory. `HOST` binds the server on all interfaces. Logging is off. Wasmer injects `PORT`. `AUTO_DETECT_PORT=false` keeps that port instead of scanning for another one.
 
-Change `name` and `owner` before you deploy your own app. The environment variables are the same ones the Docker image reads (`PORT`, `HOST`, `LOGGING`, `HTTP2`, and `AUTO_DETECT_PORT`). See [Docker](/docs/how-to-deploy/docker/) for what each one does.
+Change `name` and `owner` before you deploy your own app. The server reads the variables on the [Configuration](/docs/configuration/) page.
 
 ## Build with Anybuild
 

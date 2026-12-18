@@ -168,5 +168,7 @@ await mock.close();
 ## HTTP/2 via Environment Variable
 
 ```bash
-HTTP2=true node your-app.js
+HTTP2=true node dist/index.mjs
 ```
+
+`start()` reads `HTTP2`. The [Configuration](/docs/configuration/) page lists every variable.

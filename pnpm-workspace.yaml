@@ -7,7 +7,7 @@ dangerouslyAllowAllBuilds: false
 trustPolicy: no-downgrade
 
 overrides:
-  "miniflare>undici": "8.12.2"
+  "miniflare>undici": "8.14.1"
   # miniflare pins ws to 8.21.0. No miniflare release allows 8.23.0.
   "miniflare>ws": "8.23.0"
 

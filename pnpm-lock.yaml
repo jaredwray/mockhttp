@@ -205,8 +205,8 @@ importers:
         specifier: ^9.10.0
         version: 9.10.0(supports-color@10.2.2)
       '@keyv/mongo':
-        specifier: ^6.1.0
-        version: 6.1.0(keyv@6.1.0)
+        specifier: ^6.2.0
+        version: 6.2.0(keyv@6.2.0)
       detect-port:
         specifier: ^2.1.0
         version: 2.1.0
@@ -220,8 +220,8 @@ importers:
         specifier: ^3.0.3
         version: 3.0.3
       keyv:
-        specifier: ^6.1.0
-        version: 6.1.0
+        specifier: ^6.2.0
+        version: 6.2.0
       mongodb:
         specifier: ^7.9.0
         version: 7.9.0
@@ -992,11 +992,11 @@ packages:
     peerDependencies:
       keyv: ^5.6.0
 
-  '@keyv/mongo@6.1.0':
-    resolution: {integrity: sha512-aUvY7HSNSpxdZYqTUIRkEp+7AfGC64aShJ55w4tiq90ZO87Jb/AWa9O9n0W2G7B1ILtxSjiqJQSS6tk7f9G+nw==}
+  '@keyv/mongo@6.2.0':
+    resolution: {integrity: sha512-/D670sHox1emxGbAe2rWM4s46Vwt8lW/tXxY8NLMYcuaA7TBNuHJhUDSfWQuOlXwYB1aQPugIsPkoh302CGQQA==}
     engines: {node: '>= 22.19.0'}
     peerDependencies:
-      keyv: ^6.1.0
+      keyv: ^6.2.0
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
@@ -1705,6 +1705,10 @@ packages:
     resolution: {integrity: sha512-oz3LwE3qGEhTCSyhzQRLY3Bj1NLOsjFMf6tcmY5J8M+3R7EVcmoBfSHWvjUK3yXCLDUsGpIuB3aQL4nDZ1EV/g==}
     engines: {node: '>=20.19.0'}
 
+  bson@7.3.4:
+    resolution: {integrity: sha512-eb33j2Ha6xgygjJ8bhI3sYaI9cLAbSaopZLRJQ5/rxk32XyBSoVVcbeHIzVGJx1SyQpyyoElkoEZgQrg+RVVoA==}
+    engines: {node: '>=20.19.0'}
+
   cac@7.1.1:
     resolution: {integrity: sha512-8zc+h51HxpodKsA7L4PpBNd+9qlrfuUcyUDE5a793BJfN4NZgwk7v9NmrY3ptZ+Sk0+ToigxSzkb47AsEgyizw==}
     engines: {node: '>=20.19.0'}
@@ -2160,6 +2164,10 @@ packages:
     resolution: {integrity: sha512-G2jPVpzwIiV7pcYcg62ngNvY+y0iCkKmuJIaQpomFdvtY89UiSvWuPiNo1AalSr1t2op1cdz21ZThZc3DSbmvA==}
     engines: {node: '>=22.18.0'}
 
+  hookified@3.3.0:
+    resolution: {integrity: sha512-7itCHBx6OrPuJRWo+0DpqQUg5D065a+njwbfZnjg6+Hkhvrsgbo5B9ZLRVn6EaAIzy94pqPp9YuOPPtfQsBg0Q==}
+    engines: {node: '>=22.18.0'}
+
   html-dom-parser@8.0.2:
     resolution: {integrity: sha512-UnUW0rcyfkYo9OCgeo+5Pzc4lRaifZB4h8RlGRwYIJmEz97Q3OKIYhNVXhG53jmNKWvBrq9n4ZzZIZAECnatSw==}
 
@@ -2310,8 +2318,8 @@ packages:
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
 
-  keyv@6.1.0:
-    resolution: {integrity: sha512-0OO64DxKOITdyQljNCcO+vc+iyaPmm3OV5eKOWRxWCp3V0QnXenpqcKfjGjycNILUJNV+erm1ose6Hsgr1fNFA==}
+  keyv@6.2.0:
+    resolution: {integrity: sha512-stcmPgmJT57t6PEYcjgkYsNXz2f46tklCoT/fTTOR8MEEexWTbu836wYFHDXA5QbJPmYhcy8yAcJlbjEbLJkJw==}
     engines: {node: '>= 22.19.0'}
 
   kleur@4.1.5:
@@ -2638,6 +2646,33 @@ packages:
   mongodb-connection-string-url@7.0.2:
     resolution: {integrity: sha512-ZoS07RoFqpKYQwAk59qmrx8+jJHNHU30UjlU96QktiGn1ltvDr+vCznLX5DiUBLEpMAHatHNWV1nM/74ul66kA==}
     engines: {node: '>=20.19.0'}
+
+  mongodb@7.10.0:
+    resolution: {integrity: sha512-BQuCo2KC+3iqWKYDJNMX3m/v5brHryW8HFzNLhZ0JVhfAxmAYd9n7bnFrbUj01vhQB6jc3EibillgxioT9ruxw==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      '@aws-sdk/credential-providers': ^3.806.0
+      '@mongodb-js/zstd': ^7.0.0
+      gcp-metadata: ^7.0.1
+      kerberos: ^7.0.0
+      mongodb-client-encryption: ^7.2.0
+      snappy: ^7.3.2
+      socks: ^2.8.6
+    peerDependenciesMeta:
+      '@aws-sdk/credential-providers':
+        optional: true
+      '@mongodb-js/zstd':
+        optional: true
+      gcp-metadata:
+        optional: true
+      kerberos:
+        optional: true
+      mongodb-client-encryption:
+        optional: true
+      snappy:
+        optional: true
+      socks:
+        optional: true
 
   mongodb@7.9.0:
     resolution: {integrity: sha512-HfpNb8qmfmNxno+Ml5JgHn/nyshK+8xF4ESLCXedRKuGLGRyAvkjcpjk19T2Q+rqC6/FlnZKll4if21R6xs/Tg==}
@@ -3969,11 +4004,11 @@ snapshots:
       hookified: 1.15.1
       keyv: 5.6.0
 
-  '@keyv/mongo@6.1.0(keyv@6.1.0)':
+  '@keyv/mongo@6.2.0(keyv@6.2.0)':
     dependencies:
-      hookified: 3.1.0
-      keyv: 6.1.0
-      mongodb: 7.9.0
+      hookified: 3.3.0
+      keyv: 6.2.0
+      mongodb: 7.10.0
     transitivePeerDependencies:
       - '@aws-sdk/credential-providers'
       - '@mongodb-js/zstd'
@@ -4451,6 +4486,8 @@ snapshots:
       fill-range: 7.1.1
 
   bson@7.3.3: {}
+
+  bson@7.3.4: {}
 
   cac@7.1.1: {}
 
@@ -5001,6 +5038,8 @@ snapshots:
 
   hookified@3.1.0: {}
 
+  hookified@3.3.0: {}
+
   html-dom-parser@8.0.2:
     dependencies:
       domhandler: 6.0.1
@@ -5136,9 +5175,9 @@ snapshots:
     dependencies:
       '@keyv/serialize': 1.1.1
 
-  keyv@6.1.0:
+  keyv@6.2.0:
     dependencies:
-      hookified: 3.1.0
+      hookified: 3.3.0
 
   kleur@4.1.5: {}
 
@@ -5740,6 +5779,12 @@ snapshots:
     dependencies:
       '@types/whatwg-url': 13.0.0
       whatwg-url: 14.2.0
+
+  mongodb@7.10.0:
+    dependencies:
+      '@mongodb-js/saslprep': 1.6.0
+      bson: 7.3.4
+      mongodb-connection-string-url: 7.0.2
 
   mongodb@7.9.0:
     dependencies:

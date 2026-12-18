@@ -849,6 +849,22 @@ describe("MockHttp", () => {
 			);
 		});
 
+		test("should reject start when the key does not match the certificate", async () => {
+			const { cert } = generateCertificate();
+			const { key } = generateCertificate();
+			const mock = new MockHttp({
+				https: { cert, key },
+				logging: false,
+			});
+
+			try {
+				await expect(mock.start()).rejects.toThrow("key values mismatch");
+				expect(mock.isHttps).toBe(false);
+			} finally {
+				await mock.close();
+			}
+		});
+
 		test("should auto-generate when only cert is provided with autoGenerate true", async () => {
 			const { cert } = generateCertificate();
 			const mock = new MockHttp({

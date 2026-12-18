@@ -207,6 +207,9 @@ importers:
       '@keyv/mongo':
         specifier: ^6.2.0
         version: 6.2.0(keyv@6.2.0)
+      '@lukeed/ms':
+        specifier: ^2.0.2
+        version: 2.0.2
       detect-port:
         specifier: ^2.1.0
         version: 2.1.0

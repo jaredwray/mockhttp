@@ -214,8 +214,8 @@ importers:
         specifier: ^5.12.9
         version: 5.12.9
       hookified:
-        specifier: ^3.1.0
-        version: 3.1.0
+        specifier: ^3.3.0
+        version: 3.3.0
       html-escaper:
         specifier: ^3.0.3
         version: 3.0.3
@@ -2159,10 +2159,6 @@ packages:
 
   hookified@2.2.0:
     resolution: {integrity: sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==}
-
-  hookified@3.1.0:
-    resolution: {integrity: sha512-G2jPVpzwIiV7pcYcg62ngNvY+y0iCkKmuJIaQpomFdvtY89UiSvWuPiNo1AalSr1t2op1cdz21ZThZc3DSbmvA==}
-    engines: {node: '>=22.18.0'}
 
   hookified@3.3.0:
     resolution: {integrity: sha512-7itCHBx6OrPuJRWo+0DpqQUg5D065a+njwbfZnjg6+Hkhvrsgbo5B9ZLRVn6EaAIzy94pqPp9YuOPPtfQsBg0Q==}
@@ -4656,7 +4652,7 @@ snapshots:
       '@jaredwray/fumanchu': 4.7.5
       cacheable: 2.5.0
       ejs: 6.0.1
-      hookified: 3.1.0
+      hookified: 3.3.0
       liquidjs: 10.29.0
       nunjucks: 3.2.4
       pug: 3.0.4
@@ -4910,7 +4906,7 @@ snapshots:
 
   hashery@3.0.1:
     dependencies:
-      hookified: 3.1.0
+      hookified: 3.3.0
 
   hasown@2.0.4:
     dependencies:
@@ -5035,8 +5031,6 @@ snapshots:
   hookified@1.15.1: {}
 
   hookified@2.2.0: {}
-
-  hookified@3.1.0: {}
 
   hookified@3.3.0: {}
 
@@ -6636,7 +6630,7 @@ snapshots:
       ai: 7.0.137(zod@4.6.7)
       cacheable: 2.5.0
       hashery: 3.0.1
-      hookified: 3.1.0
+      hookified: 3.3.0
       html-react-parser: 6.1.7(react@19.2.8)
       js-yaml: 5.4.1
       react: 19.2.8

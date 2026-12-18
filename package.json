@@ -83,7 +83,7 @@
 		"@keyv/mongo": "^6.2.0",
 		"detect-port": "^2.1.0",
 		"fastify": "^5.12.9",
-		"hookified": "^3.1.0",
+		"hookified": "^3.3.0",
 		"html-escaper": "^3.0.3",
 		"keyv": "^6.2.0",
 		"mongodb": "^7.9.0",

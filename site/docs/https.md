@@ -171,4 +171,4 @@ await mock.close();
 HTTP2=true node dist/index.mjs
 ```
 
-`start()` reads `HTTP2`. The [Configuration](/docs/configuration/) page lists every variable.
+The exported `start()` function reads `HTTP2`. `mock.start()` does not read it. The [Configuration](/docs/configuration/) page lists every variable.

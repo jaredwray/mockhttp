@@ -612,11 +612,40 @@ export class MockHttp extends Hookified {
 	 * `server`, or call `start()` to bind a port.
 	 */
 	public async initialize(): Promise<void> {
-		// Resolve HTTPS credentials before try/catch so config errors propagate
+		// Resolve the HTTPS credentials and create the Fastify instance before
+		// the try block. A TLS configuration error then rejects this method.
 		this._httpsCredentials = undefined;
-		if (this._https) {
-			this._httpsCredentials = await this.resolveHttpsCredentials(this._https);
+		const httpsCredentials = this._https
+			? await this.resolveHttpsCredentials(this._https)
+			: undefined;
+
+		// Create Fastify instance with appropriate protocol options
+		const fastifyOptions: Record<string, unknown> = {
+			...getFastifyConfig(this._logging),
+		};
+
+		if (this._pluginTimeout !== undefined) {
+			fastifyOptions.pluginTimeout = this._pluginTimeout;
 		}
+
+		if (this._http2) {
+			fastifyOptions.http2 = true;
+		}
+
+		if (httpsCredentials) {
+			const httpsOptions: Record<string, unknown> = {
+				key: httpsCredentials.key,
+				cert: httpsCredentials.cert,
+			};
+			if (this._http2) {
+				httpsOptions.allowHTTP1 = this._http1;
+			}
+
+			fastifyOptions.https = httpsOptions;
+		}
+
+		const server = Fastify(fastifyOptions) as unknown as FastifyInstance;
+		this._httpsCredentials = httpsCredentials;
 
 		try {
 			/* v8 ignore next -- @preserve */
@@ -624,32 +653,7 @@ export class MockHttp extends Hookified {
 				await this._server.close();
 			}
 
-			// Create Fastify instance with appropriate protocol options
-			const fastifyOptions: Record<string, unknown> = {
-				...getFastifyConfig(this._logging),
-			};
-
-			if (this._pluginTimeout !== undefined) {
-				fastifyOptions.pluginTimeout = this._pluginTimeout;
-			}
-
-			if (this._http2) {
-				fastifyOptions.http2 = true;
-			}
-
-			if (this._httpsCredentials) {
-				const httpsOptions: Record<string, unknown> = {
-					key: this._httpsCredentials.key,
-					cert: this._httpsCredentials.cert,
-				};
-				if (this._http2) {
-					httpsOptions.allowHTTP1 = this._http1;
-				}
-
-				fastifyOptions.https = httpsOptions;
-			}
-
-			this._server = Fastify(fastifyOptions) as unknown as FastifyInstance;
+			this._server = server;
 
 			// Register injection hook to intercept requests
 			this._server.addHook("onRequest", async (request, reply) => {

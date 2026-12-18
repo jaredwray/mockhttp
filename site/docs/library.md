@@ -13,7 +13,7 @@ order: 7
 new MockHttp(options?)
 ```
 
-`start()` reads environment variables. The constructor does not. The list is on the [Configuration](/docs/configuration/) page.
+The exported `start()` function reads environment variables. The constructor and `mock.start()` do not read them. The list is on the [Configuration](/docs/configuration/) page.
 
 **Parameters:**
 - `options?` (MockHttpOptions):
@@ -74,6 +74,8 @@ Register plugins and routes without listening. Use `server.inject()` afterwards,
 #### `async start()`
 
 Start the Fastify server. If already running, it will be closed and restarted.
+
+This method does not read environment variables. The exported `start()` function reads them.
 
 #### `async close()`
 

@@ -1,9 +1,13 @@
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyEnvironmentOptions } from "../src/environment-options.js";
 import { MockHttp } from "../src/mock-http.js";
 
 describe("applyEnvironmentOptions", () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	it("keeps the defaults when no variable is set", () => {
 		const server = new MockHttp();
 		applyEnvironmentOptions(server, {});
@@ -34,30 +38,28 @@ describe("applyEnvironmentOptions", () => {
 		expect(server.logging).toBe(false);
 	});
 
-	it("applies each scalar option and keeps the other route groups", () => {
+	it("applies each scalar option", () => {
 		const server = new MockHttp();
 		applyEnvironmentOptions(server, {
 			PORT: "8080",
 			HOST: "  127.0.0.1  ",
 			AUTO_DETECT_PORT: "false",
-			HELMET: "false",
-			STATIC_FILES: "false",
-			API_DOCS: "false",
-			SITE_DIST_PATH: "./site-from-env",
+			MOCKHTTP_HELMET: "false",
+			MOCKHTTP_STATIC_FILES: "false",
+			MOCKHTTP_API_DOCS: "false",
+			MOCKHTTP_SITE_DIST_PATH: "./site-from-env",
 			LOGGING: "false",
-			PLUGIN_TIMEOUT: "0",
+			MOCKHTTP_PLUGIN_TIMEOUT: "0",
 			HTTP2: "true",
-			HTTP1: "false",
-			HTTP_BIN_AUTH: "false",
-			HTTP_BIN_BINS: "true",
-			RATE_LIMIT_MAX: "25",
-			RATE_LIMIT_TIME_WINDOW: "1 minute",
-			RATE_LIMIT_ALLOW_LIST: "10.0.0.8, 10.0.0.9",
-			RATE_LIMIT_CACHE: "10",
-			RATE_LIMIT_BAN: "2",
-			RATE_LIMIT_SKIP_ON_ERROR: "true",
-			RATE_LIMIT_CONTINUE_EXCEEDING: "true",
-			RATE_LIMIT_ENABLE_DRAFT_SPEC: "true",
+			MOCKHTTP_HTTP1: "false",
+			MOCKHTTP_RATE_LIMIT_MAX: "25",
+			MOCKHTTP_RATE_LIMIT_TIME_WINDOW: "1 minute",
+			MOCKHTTP_RATE_LIMIT_ALLOW_LIST: "127.0.0.1, ::1, 10.0.0.8",
+			MOCKHTTP_RATE_LIMIT_CACHE: "10",
+			MOCKHTTP_RATE_LIMIT_BAN: "-1",
+			MOCKHTTP_RATE_LIMIT_SKIP_ON_ERROR: "true",
+			MOCKHTTP_RATE_LIMIT_CONTINUE_EXCEEDING: "true",
+			MOCKHTTP_RATE_LIMIT_ENABLE_DRAFT_SPEC: "true",
 		});
 		expect(server.port).toBe(8080);
 		expect(server.host).toBe("127.0.0.1");
@@ -70,43 +72,96 @@ describe("applyEnvironmentOptions", () => {
 		expect(server.pluginTimeout).toBe(0);
 		expect(server.http2).toBe(true);
 		expect(server.http1).toBe(false);
-		expect(server.httpBin.auth).toBe(false);
-		expect(server.httpBin.bins).toBe(true);
-		expect(server.httpBin.httpMethods).toBe(true);
 		expect(server.rateLimit).toEqual({
 			max: 25,
 			timeWindow: "1 minute",
-			allowList: ["10.0.0.8", "10.0.0.9"],
+			allowList: ["127.0.0.1", "::1", "10.0.0.8"],
 			cache: 10,
-			ban: 2,
+			ban: -1,
 			skipOnError: true,
 			continueExceeding: true,
 			enableDraftSpec: true,
 		});
 	});
 
-	it("lets true and false override the current boolean values", () => {
+	it.each([
+		["MOCKHTTP_HTTP_BIN_HTTP_METHODS", "httpMethods"],
+		["MOCKHTTP_HTTP_BIN_REDIRECTS", "redirects"],
+		["MOCKHTTP_HTTP_BIN_REQUEST_INSPECTION", "requestInspection"],
+		["MOCKHTTP_HTTP_BIN_RESPONSE_INSPECTION", "responseInspection"],
+		["MOCKHTTP_HTTP_BIN_STATUS_CODES", "statusCodes"],
+		["MOCKHTTP_HTTP_BIN_RESPONSE_FORMATS", "responseFormats"],
+		["MOCKHTTP_HTTP_BIN_COOKIES", "cookies"],
+		["MOCKHTTP_HTTP_BIN_ANYTHING", "anything"],
+		["MOCKHTTP_HTTP_BIN_AUTH", "auth"],
+		["MOCKHTTP_HTTP_BIN_IMAGES", "images"],
+		["MOCKHTTP_HTTP_BIN_DYNAMIC_DATA", "dynamicData"],
+		["MOCKHTTP_HTTP_BIN_BINS", "bins"],
+	])("turns off only the %s route group", (name, key) => {
+		const server = new MockHttp();
+		const expected = { ...server.httpBin, [key]: false };
+		applyEnvironmentOptions(server, { [name]: "false" });
+		expect(server.httpBin).toEqual(expected);
+	});
+
+	it.each([
+		["true", true],
+		["True", true],
+		["TRUE", true],
+		["false", false],
+		["False", false],
+		["FALSE", false],
+	])("lets %s override the current boolean values", (text, expected) => {
 		const server = new MockHttp({
-			autoDetectPort: false,
-			logging: false,
-			http2: true,
-			helmet: false,
+			autoDetectPort: !expected,
+			logging: !expected,
+			http2: !expected,
+			helmet: !expected,
 		});
 		applyEnvironmentOptions(server, {
-			AUTO_DETECT_PORT: "true",
-			LOGGING: "true",
-			HTTP2: "false",
-			HELMET: "true",
+			AUTO_DETECT_PORT: text,
+			LOGGING: text,
+			HTTP2: text,
+			MOCKHTTP_HELMET: text,
 		});
-		expect(server.autoDetectPort).toBe(true);
-		expect(server.logging).toBe(true);
-		expect(server.http2).toBe(false);
-		expect(server.helmet).toBe(true);
+		expect(server.autoDetectPort).toBe(expected);
+		expect(server.logging).toBe(expected);
+		expect(server.http2).toBe(expected);
+		expect(server.helmet).toBe(expected);
+	});
+
+	it.each([
+		["LOGGING", "0"],
+		["HTTP2", "yes"],
+		["AUTO_DETECT_PORT", "off"],
+	])("writes one warning and keeps the option for %s=%s", (name, value) => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+		const server = new MockHttp({
+			logging: false,
+			http2: true,
+			autoDetectPort: false,
+		});
+		applyEnvironmentOptions(server, { [name]: value });
+		expect(warn.mock.calls).toEqual([
+			[`${name} is not true or false. The server ignores it.`],
+		]);
+		expect(server.logging).toBe(false);
+		expect(server.http2).toBe(true);
+		expect(server.autoDetectPort).toBe(false);
+	});
+
+	it.each([
+		["3000.0", 3000],
+		["3000abc", 3000],
+	])("reads the integer prefix of PORT=%s", (value, expected) => {
+		const server = new MockHttp({ port: 9 });
+		applyEnvironmentOptions(server, { PORT: value });
+		expect(server.port).toBe(expected);
 	});
 
 	it("keeps the other rate limit defaults when one field is set", () => {
 		const server = new MockHttp();
-		applyEnvironmentOptions(server, { RATE_LIMIT_MAX: "12" });
+		applyEnvironmentOptions(server, { MOCKHTTP_RATE_LIMIT_MAX: "12" });
 		expect(server.rateLimit).toEqual({
 			max: 12,
 			timeWindow: "1 minute",
@@ -116,19 +171,25 @@ describe("applyEnvironmentOptions", () => {
 
 	it("reads a numeric time window as milliseconds", () => {
 		const server = new MockHttp();
-		applyEnvironmentOptions(server, { RATE_LIMIT_TIME_WINDOW: "1500" });
+		applyEnvironmentOptions(server, {
+			MOCKHTTP_RATE_LIMIT_TIME_WINDOW: "1500",
+		});
 		expect(server.rateLimit?.timeWindow).toBe(1500);
 	});
 
-	it("turns the rate limit off when RATE_LIMIT is false", () => {
+	it("turns the rate limit off and does not read the other rate limit variables", () => {
 		const server = new MockHttp();
-		applyEnvironmentOptions(server, { RATE_LIMIT: "false" });
+		applyEnvironmentOptions(server, {
+			MOCKHTTP_RATE_LIMIT: "false",
+			MOCKHTTP_RATE_LIMIT_MAX: "10",
+			MOCKHTTP_RATE_LIMIT_ALLOW_LIST: "172.17.0.0/16",
+		});
 		expect(server.rateLimit).toBeUndefined();
 	});
 
-	it("keeps the default limit when RATE_LIMIT is true", () => {
+	it("keeps the default limit when MOCKHTTP_RATE_LIMIT is true", () => {
 		const server = new MockHttp();
-		applyEnvironmentOptions(server, { RATE_LIMIT: "true" });
+		applyEnvironmentOptions(server, { MOCKHTTP_RATE_LIMIT: "true" });
 		expect(server.rateLimit).toEqual({
 			max: 1000,
 			timeWindow: "1 minute",
@@ -136,43 +197,45 @@ describe("applyEnvironmentOptions", () => {
 		});
 	});
 
-	it("rejects other rate limit variables when RATE_LIMIT is false", () => {
-		const server = new MockHttp();
-		expect(() =>
-			applyEnvironmentOptions(server, {
-				PORT: "4000",
-				RATE_LIMIT: "false",
-				RATE_LIMIT_MAX: "10",
-			}),
-		).toThrow("RATE_LIMIT is false. Remove the other RATE_LIMIT_ variables.");
-		expect(server.port).toBe(3000);
-		expect(server.rateLimit?.max).toBe(1000);
-	});
-
 	it.each([
-		[{ HTTPS: "false" }, undefined],
-		[{ HTTPS: "true" }, { autoGenerate: true }],
-		[{ HTTPS_AUTO_GENERATE: "true" }, { autoGenerate: true }],
+		[{ MOCKHTTP_HTTPS: "true" }, { autoGenerate: true }],
+		[{ MOCKHTTP_HTTPS_AUTO_GENERATE: "true" }, { autoGenerate: true }],
 		[
-			{ HTTPS_CERT: " cert.pem ", HTTPS_KEY: " key.pem " },
+			{
+				MOCKHTTP_HTTPS_CERT: " cert.pem ",
+				MOCKHTTP_HTTPS_KEY: " key.pem ",
+			},
 			{ cert: "cert.pem", key: "key.pem" },
 		],
 		[
 			{
-				HTTPS_CERT: "cert.pem",
-				HTTPS_KEY: "key.pem",
-				HTTPS_AUTO_GENERATE: "false",
+				MOCKHTTP_HTTPS_CERT: "cert.pem",
+				MOCKHTTP_HTTPS_KEY: "key.pem",
+				MOCKHTTP_HTTPS_AUTO_GENERATE: "false",
 			},
 			{ cert: "cert.pem", key: "key.pem", autoGenerate: false },
 		],
 		[
 			{
-				HTTPS: "true",
-				HTTPS_CERT: "cert.pem",
-				HTTPS_KEY: "key.pem",
-				HTTPS_AUTO_GENERATE: "true",
+				MOCKHTTP_HTTPS: "true",
+				MOCKHTTP_HTTPS_CERT: "cert.pem",
+				MOCKHTTP_HTTPS_KEY: "key.pem",
+				MOCKHTTP_HTTPS_AUTO_GENERATE: "true",
 			},
 			{ cert: "cert.pem", key: "key.pem", autoGenerate: true },
+		],
+		[
+			{ MOCKHTTP_HTTPS_VALIDITY_DAYS: "30" },
+			{ autoGenerate: true, certificateOptions: { validityDays: 30 } },
+		],
+		[
+			{
+				MOCKHTTP_HTTPS: "false",
+				MOCKHTTP_HTTPS_CERT: "cert.pem",
+				MOCKHTTP_HTTPS_AUTO_GENERATE: "true",
+				MOCKHTTP_HTTPS_VALIDITY_DAYS: "30",
+			},
+			undefined,
 		],
 	] as const)("sets HTTPS from %j", (env, expected) => {
 		const server = new MockHttp();
@@ -183,10 +246,10 @@ describe("applyEnvironmentOptions", () => {
 	it("turns HTTPS on from certificate name variables", () => {
 		const server = new MockHttp();
 		applyEnvironmentOptions(server, {
-			HTTPS_COMMON_NAME: "mock.example",
-			HTTPS_VALIDITY_DAYS: "30",
-			HTTPS_KEY_SIZE: "4096",
-			HTTPS_ALT_NAMES: "dns:mock.example, ip:::1",
+			MOCKHTTP_HTTPS_COMMON_NAME: "mock.example",
+			MOCKHTTP_HTTPS_VALIDITY_DAYS: "30",
+			MOCKHTTP_HTTPS_KEY_SIZE: "4096",
+			MOCKHTTP_HTTPS_ALT_NAMES: "dns:mock.example, ip:::1",
 		});
 		expect(server.https).toEqual({
 			autoGenerate: true,
@@ -205,53 +268,125 @@ describe("applyEnvironmentOptions", () => {
 	it("rejects a bad variable and does not change earlier options", () => {
 		const server = new MockHttp();
 		expect(() =>
-			applyEnvironmentOptions(server, { PORT: "4000", LOGGING: "no" }),
-		).toThrow("LOGGING must be true or false.");
+			applyEnvironmentOptions(server, {
+				PORT: "4000",
+				MOCKHTTP_HELMET: "no",
+			}),
+		).toThrow("MOCKHTTP_HELMET must be true or false.");
 		expect(server.port).toBe(3000);
-		expect(server.logging).toBe(true);
+		expect(server.helmet).toBe(true);
 	});
+
+	const timeWindowMessage =
+		"MOCKHTTP_RATE_LIMIT_TIME_WINDOW must be 1 or more, or text such as 1 minute.";
+	const allowListMessage =
+		"Each MOCKHTTP_RATE_LIMIT_ALLOW_LIST item must be one IP address. Do not use a CIDR range.";
+	const hostNameMessage =
+		"Each dns: item in MOCKHTTP_HTTPS_ALT_NAMES must be a host name. Use ASCII letters, digits, hyphens, and dots.";
 
 	it.each([
 		["PORT", "nope", "PORT must be an integer."],
+		["PORT", "-1", "PORT must be an integer from 0 to 65535."],
 		["PORT", "70000", "PORT must be an integer from 0 to 65535."],
-		["PORT", "99999999999999999999", "PORT must be a safe integer."],
-		["RATE_LIMIT_MAX", "0", "RATE_LIMIT_MAX must be an integer of 1 or more."],
 		[
-			"RATE_LIMIT_TIME_WINDOW",
+			"MOCKHTTP_PLUGIN_TIMEOUT",
+			"-1",
+			"MOCKHTTP_PLUGIN_TIMEOUT must be an integer of 0 or more.",
+		],
+		[
+			"MOCKHTTP_RATE_LIMIT_MAX",
+			"25abc",
+			"MOCKHTTP_RATE_LIMIT_MAX must be an integer.",
+		],
+		[
+			"MOCKHTTP_RATE_LIMIT_MAX",
 			"0",
-			"RATE_LIMIT_TIME_WINDOW must be 1 or more, or text such as 1 minute.",
+			"MOCKHTTP_RATE_LIMIT_MAX must be an integer of 1 or more.",
 		],
 		[
-			"RATE_LIMIT_TIME_WINDOW",
+			"MOCKHTTP_RATE_LIMIT_MAX",
 			"99999999999999999999",
-			"RATE_LIMIT_TIME_WINDOW must be 1 or more, or text such as 1 minute.",
+			"MOCKHTTP_RATE_LIMIT_MAX must be a safe integer.",
 		],
+		["MOCKHTTP_RATE_LIMIT_TIME_WINDOW", "0", timeWindowMessage],
 		[
-			"RATE_LIMIT_ALLOW_LIST",
+			"MOCKHTTP_RATE_LIMIT_TIME_WINDOW",
+			"99999999999999999999",
+			timeWindowMessage,
+		],
+		["MOCKHTTP_RATE_LIMIT_TIME_WINDOW", "1m30s", timeWindowMessage],
+		["MOCKHTTP_RATE_LIMIT_TIME_WINDOW", "one minute", timeWindowMessage],
+		["MOCKHTTP_RATE_LIMIT_TIME_WINDOW", "0 minutes", timeWindowMessage],
+		["MOCKHTTP_RATE_LIMIT_TIME_WINDOW", "-1 minute", timeWindowMessage],
+		["MOCKHTTP_RATE_LIMIT_TIME_WINDOW", "forever", timeWindowMessage],
+		[
+			"MOCKHTTP_RATE_LIMIT_ALLOW_LIST",
 			",",
-			"RATE_LIMIT_ALLOW_LIST must list one or more values.",
+			"MOCKHTTP_RATE_LIMIT_ALLOW_LIST must list one or more values.",
 		],
-		["HTTPS_CERT", "cert.pem", "Set both HTTPS_CERT and HTTPS_KEY."],
-		["HTTPS_KEY", "key.pem", "Set both HTTPS_CERT and HTTPS_KEY."],
+		["MOCKHTTP_RATE_LIMIT_ALLOW_LIST", "172.17.0.0/16", allowListMessage],
 		[
-			"HTTPS_ALT_NAMES",
+			"MOCKHTTP_RATE_LIMIT_CACHE",
+			"0",
+			"MOCKHTTP_RATE_LIMIT_CACHE must be an integer of 1 or more.",
+		],
+		[
+			"MOCKHTTP_RATE_LIMIT_BAN",
+			"-2",
+			"MOCKHTTP_RATE_LIMIT_BAN must be an integer of -1 or more.",
+		],
+		[
+			"MOCKHTTP_HTTPS_CERT",
+			"cert.pem",
+			"Set both MOCKHTTP_HTTPS_CERT and MOCKHTTP_HTTPS_KEY.",
+		],
+		[
+			"MOCKHTTP_HTTPS_KEY",
+			"key.pem",
+			"Set both MOCKHTTP_HTTPS_CERT and MOCKHTTP_HTTPS_KEY.",
+		],
+		[
+			"MOCKHTTP_HTTPS_ALT_NAMES",
 			"localhost",
-			"Each HTTPS_ALT_NAMES item must start with dns: or ip:.",
+			"Each MOCKHTTP_HTTPS_ALT_NAMES item must start with dns: or ip:.",
 		],
 		[
-			"HTTPS_ALT_NAMES",
+			"MOCKHTTP_HTTPS_ALT_NAMES",
 			"dns:",
-			"Each HTTPS_ALT_NAMES item must start with dns: or ip:.",
+			"Each MOCKHTTP_HTTPS_ALT_NAMES item must have a name after dns: or ip:.",
+		],
+		["MOCKHTTP_HTTPS_ALT_NAMES", "dns:mock_example", hostNameMessage],
+		["MOCKHTTP_HTTPS_ALT_NAMES", "dns:möck.example", hostNameMessage],
+		["MOCKHTTP_HTTPS_ALT_NAMES", "dns:mock..example", hostNameMessage],
+		[
+			"MOCKHTTP_HTTPS_ALT_NAMES",
+			"ip:mock.example",
+			"Each ip: item in MOCKHTTP_HTTPS_ALT_NAMES must be an IP address.",
 		],
 		[
-			"HTTPS_KEY_SIZE",
+			"MOCKHTTP_HTTPS_VALIDITY_DAYS",
+			"0",
+			"MOCKHTTP_HTTPS_VALIDITY_DAYS must be an integer from 1 to 36500.",
+		],
+		[
+			"MOCKHTTP_HTTPS_VALIDITY_DAYS",
+			"36501",
+			"MOCKHTTP_HTTPS_VALIDITY_DAYS must be an integer from 1 to 36500.",
+		],
+		[
+			"MOCKHTTP_HTTPS_KEY_SIZE",
 			"1024",
-			"HTTPS_KEY_SIZE must be an integer of 2048 or more.",
+			"MOCKHTTP_HTTPS_KEY_SIZE must be an integer from 2048 to 8192.",
 		],
 		[
-			"HTTPS_AUTO_GENERATE",
+			"MOCKHTTP_HTTPS_KEY_SIZE",
+			"8193",
+			"MOCKHTTP_HTTPS_KEY_SIZE must be an integer from 2048 to 8192.",
+		],
+		[
+			"MOCKHTTP_HTTPS_AUTO_GENERATE",
 			"false",
-			"HTTPS_AUTO_GENERATE is false. Set HTTPS_CERT and HTTPS_KEY.",
+			"MOCKHTTP_HTTPS_AUTO_GENERATE is false. Set MOCKHTTP_HTTPS_CERT and MOCKHTTP_HTTPS_KEY.",
 		],
 	])("rejects %s=%s", (name, value, message) => {
 		const server = new MockHttp();
@@ -260,25 +395,13 @@ describe("applyEnvironmentOptions", () => {
 		);
 	});
 
-	it.each([
-		[{ HTTPS: "false", HTTPS_CERT: "cert.pem", HTTPS_KEY: "key.pem" }],
-		[{ HTTPS: "false", HTTPS_AUTO_GENERATE: "true" }],
-		[{ HTTPS: "false", HTTPS_COMMON_NAME: "mock.example" }],
-	])("rejects HTTPS false with %j", (env) => {
-		const server = new MockHttp();
-		expect(() => applyEnvironmentOptions(server, env)).toThrow(
-			"HTTPS is false. Remove the other HTTPS_ variables.",
-		);
-		expect(server.https).toBeUndefined();
-	});
-
 	it("rejects certificate files together with name variables", () => {
 		const server = new MockHttp();
 		expect(() =>
 			applyEnvironmentOptions(server, {
-				HTTPS_CERT: "cert.pem",
-				HTTPS_KEY: "key.pem",
-				HTTPS_COMMON_NAME: "mock.example",
+				MOCKHTTP_HTTPS_CERT: "cert.pem",
+				MOCKHTTP_HTTPS_KEY: "key.pem",
+				MOCKHTTP_HTTPS_COMMON_NAME: "mock.example",
 			}),
 		).toThrow(
 			"Use certificate files or the name variables. Use only one of those two groups.",

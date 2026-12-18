@@ -7,13 +7,13 @@ describe("start", () => {
 		delete process.env.PORT;
 		delete process.env.HOST;
 		delete process.env.AUTO_DETECT_PORT;
-		delete process.env.HELMET;
+		delete process.env.MOCKHTTP_HELMET;
 	});
 
 	it("should start the server and log info", async () => {
 		process.env.PORT = "8080";
 		process.env.HOST = "localhost";
-		process.env.HELMET = "false";
+		process.env.MOCKHTTP_HELMET = "false";
 		const mockHttp = await start();
 		expect(mockHttp.port).toBe(8080);
 		expect(mockHttp.host).toBe("localhost");

@@ -18,7 +18,7 @@ The server listens on port 3000. Open `http://localhost:3000/get` for a mock res
 
 `pnpm docker:run` is `docker run -p 3000:3000 jaredwray/mockhttp`. It stays in the foreground. Docker pulls the Hub image when it is not already local.
 
-Rate limiting is on: 1000 requests per minute. The allow list is only `127.0.0.1` and `::1`. A published port delivers traffic from the Docker bridge address, not from loopback inside the container, so those requests count against the limit. Set `RATE_LIMIT` to `false` to turn the rate limit off. The [Configuration](/docs/configuration/) page lists each variable. A test suite that sends more than 1000 requests a minute to the published port will get `429` responses.
+Rate limiting is on: 1000 requests per minute. The allow list is only `127.0.0.1` and `::1`. A published port delivers traffic from the Docker bridge address, not from loopback inside the container, so those requests count against the limit. Set `MOCKHTTP_RATE_LIMIT` to `false` to turn the rate limit off. The [Configuration](/docs/configuration/) page lists each variable. A test suite that sends more than 1000 requests a minute to the published port will get `429` responses.
 
 ## Docker Compose
 
@@ -53,12 +53,12 @@ The container starts `node dist/index.mjs`. That process reads the variables on 
 | `PORT` | `3000` | Port the server listens on. Match it to the published container port. |
 | `HOST` | `0.0.0.0` | Bind address. |
 | `LOGGING` | enabled | Set to `false` to turn logging off. |
-| `HTTP2` | off | Set to `true` to enable HTTP/2 cleartext (h2c). The image does not load a TLS certificate. |
+| `HTTP2` | off | Set to `true` to enable HTTP/2 cleartext (h2c). |
 | `AUTO_DETECT_PORT` | `true` | Set to `false` to keep `PORT` even when that port is already in use. |
-| `RATE_LIMIT` | on | Set to `false` to turn the rate limit off. |
-| `HTTPS` | off | Set to `true` to generate a certificate. |
+| `MOCKHTTP_RATE_LIMIT` | on | Set to `false` to turn the rate limit off. |
+| `MOCKHTTP_HTTPS` | off | Set to `true` to generate a certificate. |
 
-Set `HTTPS` to `true` to generate a certificate. Set `HTTPS_CERT` and `HTTPS_KEY` to the certificate file paths. The [Configuration](/docs/configuration/) page lists each variable.
+Set `MOCKHTTP_HTTPS` to `true` to generate a certificate. Set `MOCKHTTP_HTTPS_CERT` and `MOCKHTTP_HTTPS_KEY` to the certificate file paths. The [Configuration](/docs/configuration/) page lists each variable.
 
 ## Build the image
 

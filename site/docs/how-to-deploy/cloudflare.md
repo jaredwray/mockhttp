@@ -41,7 +41,7 @@ Assets are checked before the Worker. A file under `site/dist` (the docs site, f
 
 ## Deploy your own Worker
 
-You need a Cloudflare account and permission to deploy Workers. This repository pins Wrangler to `4.161.0`.
+You need a Cloudflare account and permission to deploy Workers. This repository pins Wrangler to `4.173.1`.
 
 Change `name` and `routes` in `wrangler.jsonc` before you deploy a fork. The route in this repo attaches the custom domain `mockhttp.org`. `workers_dev` is enabled, so a `*.workers.dev` hostname is available as well. Adjust the `RATE_LIMITER` binding if you want a different limit than 1000 requests per 60 seconds.
 

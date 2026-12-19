@@ -852,7 +852,7 @@ Hooks, `keyGenerator`, and `errorResponseBuilder` stay in code.
 | `MOCKHTTP_HELMET` | `true` | When `false`, the server does not add Helmet headers. |
 | `MOCKHTTP_STATIC_FILES` | `true` | When `false`, the server does not serve files from `public/`. |
 | `MOCKHTTP_API_DOCS` | `true` | When `false`, the server does not serve the docs site. |
-| `MOCKHTTP_SITE_DIST_PATH` | package `site/dist` | Path of the built docs site. |
+| `MOCKHTTP_SITE_DIST_PATH` | package `site/dist` | Path of the built docs site. The server does not serve dotfiles from this path. |
 | `MOCKHTTP_PLUGIN_TIMEOUT` | Fastify default | Boot time limit in milliseconds. Set `0` to remove the limit. |
 
 ## Protocol
@@ -1217,6 +1217,8 @@ Register `@fastify/swagger` and the live `/openapi.json` spec route.
 #### `async registerSite(fastifyInstance?)`
 
 Serve the built Docula site from `siteDistPath` when the directory exists.
+
+The server does not serve dotfiles from `siteDistPath`. A request for a path that has a segment which starts with a dot, such as `/.well-known/security.txt`, gets a 404 response. Versions before 4.1.0 served these files.
 
 #### `async registerHttpMethods(fastifyInstance?)`
 

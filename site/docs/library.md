@@ -99,6 +99,8 @@ Register `@fastify/swagger` and the live `/openapi.json` spec route.
 
 Serve the built Docula site from `siteDistPath` when the directory exists.
 
+The server does not serve dotfiles from `siteDistPath`. A request for a path that has a segment which starts with a dot, such as `/.well-known/security.txt`, gets a 404 response. Versions before 4.1.0 served these files.
+
 #### `async registerHttpMethods(fastifyInstance?)`
 
 Register HTTP method routes (GET, POST, PUT, PATCH, DELETE).

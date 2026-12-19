@@ -157,6 +157,7 @@ export type MockHttpOptions = {
 	/**
 	 * Path to the built Docula site (`site/dist`). Defaults to the package's
 	 * `site/dist` directory. Explicit paths are resolved from the current working directory.
+	 * The server does not serve dotfiles from this directory.
 	 */
 	siteDistPath?: string;
 	/**
@@ -860,6 +861,7 @@ export class MockHttp extends Hookified {
 
 	/**
 	 * Serve the built Docula site from `siteDistPath` when the directory exists.
+	 * The server does not serve dotfiles from that directory.
 	 * @param fastifyInstance - the server instance to register the routes on.
 	 */
 	public async registerSite(fastifyInstance?: FastifyInstance): Promise<void> {
@@ -893,6 +895,8 @@ export class MockHttp extends Hookified {
 			decorateReply: !fastify.hasReplyDecorator("sendFile"),
 			index: ["index.html"],
 			wildcard: true,
+			// Set the value here. Then a new plugin default cannot change it.
+			dotfiles: "ignore",
 		});
 	}
 

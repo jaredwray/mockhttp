@@ -208,6 +208,32 @@ describe("Docula site docs", () => {
 		await fs.rm(dir, { recursive: true, force: true });
 	});
 
+	test("registerSite should not serve dotfiles from siteDistPath", async () => {
+		const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mockhttp-site-"));
+		await fs.writeFile(path.join(dir, "index.html"), "<html>site</html>");
+		await fs.mkdir(path.join(dir, ".well-known"));
+		await fs.writeFile(path.join(dir, ".well-known", "security.txt"), "text");
+		await fs.writeFile(path.join(dir, ".env"), "text");
+		const app = Fastify({ logger: false });
+		const mock = new MockHttp({ siteDistPath: dir });
+		await mock.registerSite(app);
+
+		const home = await app.inject({ method: "GET", url: "/" });
+		expect(home.statusCode).toBe(200);
+
+		const nested = await app.inject({
+			method: "GET",
+			url: "/.well-known/security.txt",
+		});
+		expect(nested.statusCode).toBe(404);
+
+		const file = await app.inject({ method: "GET", url: "/.env" });
+		expect(file.statusCode).toBe(404);
+
+		await app.close();
+		await fs.rm(dir, { recursive: true, force: true });
+	});
+
 	test("registerSite should no-op when the directory does not exist", async () => {
 		const app = Fastify({ logger: false });
 		const mock = new MockHttp({ siteDistPath: missingSiteDist });

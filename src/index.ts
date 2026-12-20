@@ -28,7 +28,7 @@ export {
 	generateCertificate,
 	generateCertificateFiles,
 } from "./certificate.js";
-export type { HttpsOptions } from "./mock-http.js";
+export type { HttpsOptions, SiteDotfiles } from "./mock-http.js";
 export { MockHttp as default, MockHttp as mockhttp } from "./mock-http.js";
 export type { MockHttpBinsOptions } from "./mock-http-bins.js";
 export { MockHttpBins } from "./mock-http-bins.js";

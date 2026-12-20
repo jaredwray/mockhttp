@@ -852,7 +852,8 @@ Hooks, `keyGenerator`, and `errorResponseBuilder` stay in code.
 | `MOCKHTTP_HELMET` | `true` | When `false`, the server does not add Helmet headers. |
 | `MOCKHTTP_STATIC_FILES` | `true` | When `false`, the server does not serve files from `public/`. |
 | `MOCKHTTP_API_DOCS` | `true` | When `false`, the server does not serve the docs site. |
-| `MOCKHTTP_SITE_DIST_PATH` | package `site/dist` | Path of the built docs site. The server does not serve dotfiles from this path. |
+| `MOCKHTTP_SITE_DIST_PATH` | package `site/dist` | Path of the built docs site. |
+| `MOCKHTTP_SITE_DOTFILES` | `ignore` | `allow` serves dotfiles from the docs site path. `deny` gives a 403 response. `ignore` gives a 404 response. |
 | `MOCKHTTP_PLUGIN_TIMEOUT` | Fastify default | Boot time limit in milliseconds. Set `0` to remove the limit. |
 
 ## Protocol
@@ -1142,6 +1143,7 @@ The exported `start()` function reads the environment variables in the Environme
   - `helmet?`: boolean - Use Helmet for security headers (default: true)
   - `apiDocs?`: boolean - Serve the Docula documentation site and OpenAPI spec (default: true)
   - `siteDistPath?`: string - Path to the built Docula site (default: the package `site/dist` directory)
+  - `siteDotfiles?`: 'allow' | 'deny' | 'ignore' - How the server answers a request for a dotfile in `siteDistPath` (default: 'ignore')
   - `rateLimit?`: RateLimitPluginOptions - Configure rate limiting (default: 1000 req/min, localhost excluded)
   - `logging?`: boolean - Enable logging (default: true)
   - `staticFiles?`: boolean - Serve files from the package `public/` directory (default: true)
@@ -1171,6 +1173,7 @@ The exported `start()` function reads the environment variables in the Environme
 - `helmet`: boolean - Get/set Helmet security headers
 - `apiDocs`: boolean - Get/set whether the documentation site and OpenAPI spec are served
 - `siteDistPath`: string - Get/set the path to the built Docula site
+- `siteDotfiles`: 'allow' | 'deny' | 'ignore' - Get/set how the server answers a request for a dotfile in `siteDistPath`
 - `logging`: boolean - Get/set logging enabled state
 - `staticFiles`: boolean - Get/set whether files from `public/` are served
 - `pluginTimeout`: number | undefined - Get/set Fastify plugin boot timeout
@@ -1218,7 +1221,15 @@ Register `@fastify/swagger` and the live `/openapi.json` spec route.
 
 Serve the built Docula site from `siteDistPath` when the directory exists.
 
-The server does not serve dotfiles from `siteDistPath`. A request for a path that has a segment which starts with a dot, such as `/.well-known/security.txt`, gets a 404 response. Versions before 4.1.0 served these files.
+The `siteDotfiles` option controls dotfiles in `siteDistPath`. A dotfile is a path that has a segment which starts with a dot, such as `/.well-known/security.txt`.
+
+| Value | Response to a request for a dotfile |
+| --- | --- |
+| `ignore` | A 404 response. This value is the default. |
+| `deny` | A 403 response. |
+| `allow` | The file. |
+
+Versions before 4.1.0 served these files. Set `siteDotfiles` to `allow` to serve them again.
 
 #### `async registerHttpMethods(fastifyInstance?)`
 

@@ -157,9 +157,16 @@ export type MockHttpOptions = {
 	/**
 	 * Path to the built Docula site (`site/dist`). Defaults to the package's
 	 * `site/dist` directory. Explicit paths are resolved from the current working directory.
-	 * The server does not serve dotfiles from this directory.
+	 * The `siteDotfiles` option controls dotfiles in this directory.
 	 */
 	siteDistPath?: string;
+	/**
+	 * How the server answers a request for a dotfile in `siteDistPath`.
+	 * A dotfile is a path that has a segment which starts with a dot.
+	 * `ignore` gives a 404 response. `deny` gives a 403 response.
+	 * `allow` serves the file. Defaults to `ignore`.
+	 */
+	siteDotfiles?: SiteDotfiles;
 	/**
 	 * Configure which httpbin-style mock routes to enable. Defaults to all enabled.
 	 */
@@ -201,6 +208,11 @@ export type MockHttpOptions = {
 	http1?: boolean;
 };
 
+/**
+ * How the server answers a request for a dotfile in the docs site directory.
+ */
+export type SiteDotfiles = "allow" | "deny" | "ignore";
+
 export class MockHttp extends Hookified {
 	private _port = 3000;
 	private _host = "0.0.0.0";
@@ -209,6 +221,7 @@ export class MockHttp extends Hookified {
 	private _staticFiles = true;
 	private _apiDocs = true;
 	private _siteDistPath = defaultSiteDistPath;
+	private _siteDotfiles: SiteDotfiles = "ignore";
 	private _logging = true;
 	private _pluginTimeout?: number;
 	private _httpBin: HttpBinOptions = {
@@ -271,6 +284,10 @@ export class MockHttp extends Hookified {
 
 		if (options?.siteDistPath !== undefined) {
 			this._siteDistPath = path.resolve(options.siteDistPath);
+		}
+
+		if (options?.siteDotfiles !== undefined) {
+			this._siteDotfiles = options.siteDotfiles;
 		}
 
 		if (options?.httpBin !== undefined) {
@@ -422,6 +439,22 @@ export class MockHttp extends Hookified {
 	 */
 	public set siteDistPath(siteDistPath: string) {
 		this._siteDistPath = path.resolve(siteDistPath);
+	}
+
+	/**
+	 * How the server answers a request for a dotfile in `siteDistPath`.
+	 * @default "ignore"
+	 */
+	public get siteDotfiles(): SiteDotfiles {
+		return this._siteDotfiles;
+	}
+
+	/**
+	 * How the server answers a request for a dotfile in `siteDistPath`.
+	 * @default "ignore"
+	 */
+	public set siteDotfiles(siteDotfiles: SiteDotfiles) {
+		this._siteDotfiles = siteDotfiles;
 	}
 
 	/**
@@ -861,7 +894,7 @@ export class MockHttp extends Hookified {
 
 	/**
 	 * Serve the built Docula site from `siteDistPath` when the directory exists.
-	 * The server does not serve dotfiles from that directory.
+	 * The `siteDotfiles` option controls dotfiles in that directory.
 	 * @param fastifyInstance - the server instance to register the routes on.
 	 */
 	public async registerSite(fastifyInstance?: FastifyInstance): Promise<void> {
@@ -895,8 +928,8 @@ export class MockHttp extends Hookified {
 			decorateReply: !fastify.hasReplyDecorator("sendFile"),
 			index: ["index.html"],
 			wildcard: true,
-			// Set the value here. Then a new plugin default cannot change it.
-			dotfiles: "ignore",
+			// Always set this option. Then a new plugin default cannot change it.
+			dotfiles: this._siteDotfiles,
 		});
 	}
 

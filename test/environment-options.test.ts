@@ -17,6 +17,7 @@ describe("applyEnvironmentOptions", () => {
 		expect(server.helmet).toBe(true);
 		expect(server.staticFiles).toBe(true);
 		expect(server.apiDocs).toBe(true);
+		expect(server.siteDotfiles).toBe("ignore");
 		expect(server.logging).toBe(true);
 		expect(server.pluginTimeout).toBeUndefined();
 		expect(server.http2).toBe(false);
@@ -48,6 +49,7 @@ describe("applyEnvironmentOptions", () => {
 			MOCKHTTP_STATIC_FILES: "false",
 			MOCKHTTP_API_DOCS: "false",
 			MOCKHTTP_SITE_DIST_PATH: "./site-from-env",
+			MOCKHTTP_SITE_DOTFILES: " Allow ",
 			LOGGING: "false",
 			MOCKHTTP_PLUGIN_TIMEOUT: "0",
 			HTTP2: "true",
@@ -68,6 +70,7 @@ describe("applyEnvironmentOptions", () => {
 		expect(server.staticFiles).toBe(false);
 		expect(server.apiDocs).toBe(false);
 		expect(server.siteDistPath).toBe(path.resolve("./site-from-env"));
+		expect(server.siteDotfiles).toBe("allow");
 		expect(server.logging).toBe(false);
 		expect(server.pluginTimeout).toBe(0);
 		expect(server.http2).toBe(true);
@@ -288,6 +291,11 @@ describe("applyEnvironmentOptions", () => {
 		["PORT", "nope", "PORT must be an integer."],
 		["PORT", "-1", "PORT must be an integer from 0 to 65535."],
 		["PORT", "70000", "PORT must be an integer from 0 to 65535."],
+		[
+			"MOCKHTTP_SITE_DOTFILES",
+			"true",
+			"MOCKHTTP_SITE_DOTFILES must be allow, deny, or ignore.",
+		],
 		[
 			"MOCKHTTP_PLUGIN_TIMEOUT",
 			"-1",

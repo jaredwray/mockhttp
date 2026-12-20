@@ -23,6 +23,7 @@ The exported `start()` function reads environment variables. The constructor and
   - `helmet?`: boolean - Use Helmet for security headers (default: true)
   - `apiDocs?`: boolean - Serve the Docula documentation site and OpenAPI spec (default: true)
   - `siteDistPath?`: string - Path to the built Docula site (default: the package `site/dist` directory)
+  - `siteDotfiles?`: 'allow' | 'deny' | 'ignore' - How the server answers a request for a dotfile in `siteDistPath` (default: 'ignore')
   - `rateLimit?`: RateLimitPluginOptions - Configure rate limiting (default: 1000 req/min, localhost excluded)
   - `logging?`: boolean - Enable logging (default: true)
   - `staticFiles?`: boolean - Serve files from the package `public/` directory (default: true)
@@ -52,6 +53,7 @@ The exported `start()` function reads environment variables. The constructor and
 - `helmet`: boolean - Get/set Helmet security headers
 - `apiDocs`: boolean - Get/set whether the documentation site and OpenAPI spec are served
 - `siteDistPath`: string - Get/set the path to the built Docula site
+- `siteDotfiles`: 'allow' | 'deny' | 'ignore' - Get/set how the server answers a request for a dotfile in `siteDistPath`
 - `logging`: boolean - Get/set logging enabled state
 - `staticFiles`: boolean - Get/set whether files from `public/` are served
 - `pluginTimeout`: number | undefined - Get/set Fastify plugin boot timeout
@@ -98,6 +100,16 @@ Register `@fastify/swagger` and the live `/openapi.json` spec route.
 #### `async registerSite(fastifyInstance?)`
 
 Serve the built Docula site from `siteDistPath` when the directory exists.
+
+The `siteDotfiles` option controls dotfiles in `siteDistPath`. A dotfile is a path that has a segment which starts with a dot, such as `/.well-known/security.txt`.
+
+| Value | Response to a request for a dotfile |
+| --- | --- |
+| `ignore` | A 404 response. This value is the default. |
+| `deny` | A 403 response. |
+| `allow` | The file. |
+
+Versions before 4.1.0 served these files. Set `siteDotfiles` to `allow` to serve them again.
 
 #### `async registerHttpMethods(fastifyInstance?)`
 

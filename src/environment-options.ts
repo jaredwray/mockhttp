@@ -2,7 +2,12 @@ import { isIP } from "node:net";
 import type { RateLimitPluginOptions } from "@fastify/rate-limit";
 import { parse as parseDuration } from "@lukeed/ms";
 import type { CertificateOptions } from "./certificate.js";
-import type { HttpBinOptions, HttpsOptions, MockHttp } from "./mock-http.js";
+import type {
+	HttpBinOptions,
+	HttpsOptions,
+	MockHttp,
+	SiteDotfiles,
+} from "./mock-http.js";
 
 /**
  * Set server options from environment variables on this MockHttp instance.
@@ -35,6 +40,7 @@ type ParsedEnvironment = {
 	staticFiles?: boolean;
 	apiDocs?: boolean;
 	siteDistPath?: string;
+	siteDotfiles?: SiteDotfiles;
 	logging?: boolean;
 	pluginTimeout?: number;
 	http2?: boolean;
@@ -70,6 +76,7 @@ function parseEnvironmentOptions(env: NodeJS.ProcessEnv): ParsedEnvironment {
 		staticFiles: readBoolean(env, "MOCKHTTP_STATIC_FILES"),
 		apiDocs: readBoolean(env, "MOCKHTTP_API_DOCS"),
 		siteDistPath: readRaw(env, "MOCKHTTP_SITE_DIST_PATH"),
+		siteDotfiles: readSiteDotfiles(env, "MOCKHTTP_SITE_DOTFILES"),
 		logging: readLenientBoolean(env, "LOGGING"),
 		pluginTimeout: readInteger(env, "MOCKHTTP_PLUGIN_TIMEOUT", 0),
 		http2: readLenientBoolean(env, "HTTP2"),
@@ -104,6 +111,9 @@ function assignEnvironmentOptions(
 	}
 	if (parsed.siteDistPath !== undefined) {
 		server.siteDistPath = parsed.siteDistPath;
+	}
+	if (parsed.siteDotfiles !== undefined) {
+		server.siteDotfiles = parsed.siteDotfiles;
 	}
 	if (parsed.logging !== undefined) {
 		server.logging = parsed.logging;
@@ -330,6 +340,20 @@ function readAllowList(
 		}
 	}
 	return items;
+}
+
+function readSiteDotfiles(
+	env: NodeJS.ProcessEnv,
+	name: string,
+): SiteDotfiles | undefined {
+	const value = readRaw(env, name)?.toLowerCase();
+	if (value === undefined) {
+		return undefined;
+	}
+	if (value !== "allow" && value !== "deny" && value !== "ignore") {
+		throw new Error(`${name} must be allow, deny, or ignore.`);
+	}
+	return value;
 }
 
 function readRaw(env: NodeJS.ProcessEnv, name: string): string | undefined {

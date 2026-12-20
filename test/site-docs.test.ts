@@ -208,6 +208,69 @@ describe("Docula site docs", () => {
 		await fs.rm(dir, { recursive: true, force: true });
 	});
 
+	describe("dotfiles in siteDistPath", () => {
+		const createSite = async () => {
+			const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mockhttp-site-"));
+			await fs.writeFile(path.join(dir, "index.html"), "<html>site</html>");
+			await fs.mkdir(path.join(dir, ".well-known"));
+			await fs.writeFile(path.join(dir, ".well-known", "security.txt"), "a");
+			await fs.writeFile(path.join(dir, ".env"), "b");
+			return dir;
+		};
+
+		const requestSite = async (mock: MockHttp) => {
+			const app = Fastify({ logger: false });
+			await mock.registerSite(app);
+			const home = await app.inject({ method: "GET", url: "/" });
+			const nested = await app.inject({
+				method: "GET",
+				url: "/.well-known/security.txt",
+			});
+			const file = await app.inject({ method: "GET", url: "/.env" });
+			await app.close();
+			return { home, nested, file };
+		};
+
+		test("registerSite should give 404 for a dotfile by default", async () => {
+			const dir = await createSite();
+			const mock = new MockHttp({ siteDistPath: dir });
+
+			const { home, nested, file } = await requestSite(mock);
+			expect(home.statusCode).toBe(200);
+			expect(nested.statusCode).toBe(404);
+			expect(file.statusCode).toBe(404);
+
+			await fs.rm(dir, { recursive: true, force: true });
+		});
+
+		test("registerSite should serve a dotfile when siteDotfiles is allow", async () => {
+			const dir = await createSite();
+			const mock = new MockHttp({ siteDistPath: dir, siteDotfiles: "allow" });
+
+			const { home, nested, file } = await requestSite(mock);
+			expect(home.statusCode).toBe(200);
+			expect(nested.statusCode).toBe(200);
+			expect(nested.payload).toBe("a");
+			expect(file.statusCode).toBe(200);
+			expect(file.payload).toBe("b");
+
+			await fs.rm(dir, { recursive: true, force: true });
+		});
+
+		test("registerSite should give 403 for a dotfile when siteDotfiles is deny", async () => {
+			const dir = await createSite();
+			const mock = new MockHttp({ siteDistPath: dir });
+			mock.siteDotfiles = "deny";
+
+			const { home, nested, file } = await requestSite(mock);
+			expect(home.statusCode).toBe(200);
+			expect(nested.statusCode).toBe(403);
+			expect(file.statusCode).toBe(403);
+
+			await fs.rm(dir, { recursive: true, force: true });
+		});
+	});
+
 	test("registerSite should no-op when the directory does not exist", async () => {
 		const app = Fastify({ logger: false });
 		const mock = new MockHttp({ siteDistPath: missingSiteDist });

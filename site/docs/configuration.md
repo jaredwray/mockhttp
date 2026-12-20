@@ -40,6 +40,7 @@ Hooks, `keyGenerator`, and `errorResponseBuilder` stay in code.
 | `MOCKHTTP_STATIC_FILES` | `true` | When `false`, the server does not serve files from `public/`. |
 | `MOCKHTTP_API_DOCS` | `true` | When `false`, the server does not serve the docs site. |
 | `MOCKHTTP_SITE_DIST_PATH` | package `site/dist` | Path of the built docs site. |
+| `MOCKHTTP_SITE_DOTFILES` | `ignore` | `allow` serves dotfiles from the docs site path. `deny` gives a 403 response. `ignore` gives a 404 response. |
 | `MOCKHTTP_PLUGIN_TIMEOUT` | Fastify default | Boot time limit in milliseconds. Set `0` to remove the limit. |
 
 ## Protocol

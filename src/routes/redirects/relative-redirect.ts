@@ -1,5 +1,9 @@
-import type { FastifyInstance, FastifyRequest, FastifySchema } from "fastify";
-import type { FastifyReply } from "fastify/types/reply";
+import type {
+	FastifyInstance,
+	FastifyReply,
+	FastifyRequest,
+	FastifySchema,
+} from "fastify";
 
 const relativeRedirectSchema: FastifySchema = {
 	tags: ["Redirects"],
